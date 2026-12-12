@@ -302,15 +302,19 @@ or private complaint details.
 
 The admin analytics page uses MongoDB aggregation pipelines for date-filtered
 complaint trends, categories, priorities, AI severity, departments, officers,
-resolution timing, SLA compliance, and citizen verification. Admin-only CSV
-exports are available for complaints, departments, officers, SLA, and
-resolutions. Complaint exports omit citizen contact details and precise
-addresses; CSV cells are escaped and formula-prefixed values are neutralized.
-Exports cap at 50,000 rows and set `X-Report-Truncated: true` when narrowed
-date filters are needed.
+resolution timing, SLA compliance, and citizen verification. The weekly trend
+uses the backend ISO-week aggregation and responds to the selected date range.
+Admin-only CSV and PDF exports are available for complaints, departments,
+officers, SLA, and resolutions. Complaint exports omit citizen contact details
+and precise addresses; CSV cells are escaped and formula-prefixed values are
+neutralized. CSV exports cap at 50,000 rows. PDF exports cap at 10,000 rows,
+include the report title, generation date, selected date range, table headings,
+and page numbers, and set `X-Report-Truncated: true` when more rows are
+available.
 
 - `GET /api/admin/analytics?from=YYYY-MM-DD&to=YYYY-MM-DD`
-- `GET /api/admin/reports/{complaints,departments,officers,sla,resolutions}`
+- `GET /api/admin/reports/{complaints,departments,officers,sla,resolutions}?format=csv`
+- `GET /api/admin/reports/{complaints,departments,officers,sla,resolutions}?format=pdf`
 - `GET /api/health` is the liveness endpoint;
   `GET /api/health/ready` returns `503` until MongoDB is configured and
   connected.
@@ -338,8 +342,12 @@ production:
 6. Run `npm run seed:admin` once with protected seed credentials from a secure
    deployment shell, then remove `ADMIN_PASSWORD`.
 
-The API produces CSV reports. PDF export is not implemented. Do not configure
-Gemini secrets in `Frontend/.env`; Vite variables are public build-time values.
+PDFKit is used for PDF generation. It can embed Latin text, but it does not
+perform the complex-script shaping required for correct Tamil rendering.
+Tamil characters in report cells are therefore replaced with a clear
+`[Tamil text unavailable in PDF]` placeholder rather than producing corrupted
+text. Do not configure Gemini secrets in `Frontend/.env`; Vite variables are
+public build-time values.
 
 ## Checks
 

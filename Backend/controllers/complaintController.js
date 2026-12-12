@@ -225,9 +225,10 @@ const getComplaintById = async (req, res, next) => {
       return res.status(404).json({ message: 'Complaint not found.' })
     }
 
+    const citizenId = complaint.citizen._id || complaint.citizen
     if (
       req.user.role === 'citizen' &&
-      complaint.citizen.toString() !== req.user._id.toString()
+      citizenId.toString() !== req.user._id.toString()
     ) {
       return res.status(404).json({ message: 'Complaint not found.' })
     }

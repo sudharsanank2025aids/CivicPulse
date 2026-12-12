@@ -81,12 +81,12 @@ export function AuthProvider({ children }) {
   }
 
   const setLanguage = async (language) => {
+    await i18n.changeLanguage(language)
+    window.localStorage.setItem('civicpulse-language', language)
     if (status === 'authenticated') {
       const { data } = await api.patch('/auth/language', { language })
       setUser(data.user)
     }
-    await i18n.changeLanguage(language)
-    window.localStorage.setItem('civicpulse-language', language)
   }
 
   return (

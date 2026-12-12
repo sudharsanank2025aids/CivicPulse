@@ -67,7 +67,7 @@ function AdminSlaDashboard() {
         <div className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-800" role="alert">
           {error}
           <button className="ml-3 font-semibold underline" onClick={() => void load()} type="button">
-            Try again
+            {t('Try again')}
           </button>
         </div>
       )}

@@ -2,6 +2,7 @@ require('dotenv').config()
 
 const assert = require('node:assert/strict')
 const bcrypt = require('bcryptjs')
+const jwt = require('jsonwebtoken')
 const { randomBytes, randomUUID } = require('node:crypto')
 const { after, before, describe, it } = require('node:test')
 const mongoose = require('mongoose')
@@ -181,5 +182,29 @@ describe('authentication and role access', () => {
       401,
     )
     assert.equal((await request(app).get('/api/auth/me')).statusCode, 401)
+  })
+
+  it('rejects invalid and expired session tokens', async () => {
+    const registration = await registerCitizen()
+    const user = await User.findOne({ email: registration.body.user.email })
+    const expiredToken = jwt.sign(
+      { sub: user._id.toString(), sessionVersion: user.sessionVersion || 0 },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: -1,
+        issuer: 'civicpulse-api',
+        audience: 'civicpulse-web',
+      },
+    )
+
+    const expired = await request(app)
+      .get('/api/auth/me')
+      .set('Cookie', `civicpulse_token=${expiredToken}`)
+    assert.equal(expired.statusCode, 401)
+
+    const invalid = await request(app)
+      .get('/api/auth/me')
+      .set('Cookie', 'civicpulse_token=not-a-jwt')
+    assert.equal(invalid.statusCode, 401)
   })
 })

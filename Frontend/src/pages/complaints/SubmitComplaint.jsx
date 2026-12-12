@@ -263,7 +263,7 @@ function SubmitComplaint() {
                 value={form.description}
               />
               <span className="mt-1 block text-xs font-normal text-slate-500">
-                {form.description.length}/5000 characters
+                {t('{{count}}/5000 characters', { count: form.description.length })}
               </span>
             </label>
             <div className="sm:col-span-2">
@@ -448,7 +448,7 @@ function SubmitComplaint() {
                     src={previewUrl}
                   />
                   <button
-                    aria-label={`Remove ${file.name}`}
+                    aria-label={t('Remove {{name}}', { name: file.name })}
                     className="absolute right-2 top-2 rounded-full bg-slate-950/75 px-2 py-1 text-xs font-semibold text-white hover:bg-slate-950"
                     disabled={submitting}
                     onClick={() => removeImage(previewUrl)}
@@ -464,7 +464,7 @@ function SubmitComplaint() {
           {submitting && selectedImages.length > 0 && (
             <div className="mt-4">
               <div
-                aria-label="Image upload progress"
+                aria-label={t('Image upload progress')}
                 aria-valuemax="100"
                 aria-valuemin="0"
                 aria-valuenow={uploadProgress}

@@ -171,7 +171,9 @@ function OfficerComplaintDetails() {
       <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <h2 className="text-lg font-semibold text-slate-900">{t('Resolution evidence')}</h2>
         <p className="mt-1 text-sm text-slate-600">
-          Upload JPEG, PNG or WEBP photos. {remainingImages} of 5 resolution image slots remain.
+          {t('Upload JPEG, PNG or WEBP photos.')}
+          {' '}
+          {t('{{remaining}} of 5 resolution image slots remain.', { remaining: remainingImages })}
         </p>
         <form className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end" onSubmit={uploadEvidence}>
           <label className="min-w-0 flex-1 text-sm font-medium text-slate-700">
@@ -189,7 +191,11 @@ function OfficerComplaintDetails() {
             {busy === 'upload' ? t('Uploading…') : t('Upload evidence')}
           </button>
         </form>
-        {files.length > 0 && <p className="mt-2 text-xs text-slate-500">{files.length} file(s) selected</p>}
+        {files.length > 0 && (
+          <p className="mt-2 text-xs text-slate-500">
+            {t('{{count}} file(s) selected', { count: files.length })}
+          </p>
+        )}
       </section>
 
       <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">

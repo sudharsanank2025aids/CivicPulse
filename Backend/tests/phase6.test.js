@@ -4,7 +4,7 @@ const assert = require('node:assert/strict')
 const bcrypt = require('bcryptjs')
 const { randomBytes, randomUUID } = require('node:crypto')
 const { deflateSync } = require('node:zlib')
-const { after, before, describe, it } = require('node:test')
+const { after, afterEach, before, describe, it } = require('node:test')
 const mongoose = require('mongoose')
 const request = require('supertest')
 const app = require('../app')
@@ -167,6 +167,13 @@ after(async () => {
 })
 
 describe('Phase 6 Gemini AI integration', () => {
+  afterEach(() => {
+    if (previousGeminiKey === undefined) delete process.env.GEMINI_API_KEY
+    else process.env.GEMINI_API_KEY = previousGeminiKey
+    if (previousGeminiModel === undefined) delete process.env.GEMINI_MODEL
+    else process.env.GEMINI_MODEL = previousGeminiModel
+  })
+
   it('returns an explicit configuration error when the server key is missing', async () => {
     const originalKey = process.env.GEMINI_API_KEY
     delete process.env.GEMINI_API_KEY
@@ -185,6 +192,7 @@ describe('Phase 6 Gemini AI integration', () => {
   })
 
   it('returns an explicit configuration error when the model is missing', async () => {
+    const originalKey = process.env.GEMINI_API_KEY
     const originalModel = process.env.GEMINI_MODEL
     process.env.GEMINI_API_KEY = 'test-key-not-used'
     delete process.env.GEMINI_MODEL
@@ -197,6 +205,8 @@ describe('Phase 6 Gemini AI integration', () => {
           error.code === 'GEMINI_MODEL_NOT_CONFIGURED',
       )
     } finally {
+      if (originalKey === undefined) delete process.env.GEMINI_API_KEY
+      else process.env.GEMINI_API_KEY = originalKey
       if (originalModel === undefined) delete process.env.GEMINI_MODEL
       else process.env.GEMINI_MODEL = originalModel
     }
@@ -214,14 +224,142 @@ describe('Phase 6 Gemini AI integration', () => {
         },
       },
     })
+
+    const warnings = []
+    const originalWarn = console.warn
+    console.warn = (...args) => warnings.push(args)
+    try {
+      await assert.rejects(
+      generateJson([{ role: 'user', parts: [{ text: 'test' }] }], clientFactory),
+      (error) =>
+        error instanceof GeminiServiceError &&
+        error.statusCode === 503 &&
+        error.code === 'GEMINI_RATE_LIMITED' &&
+        !error.message.includes('provider response'),
+      )
+    } finally {
+      console.warn = originalWarn
+    }
+    assert.equal(warnings.length, 1)
+    assert.deepEqual(warnings[0][1], {
+      status: 429,
+      code: 'Error',
+      classification: 'GEMINI_RATE_LIMITED',
+      message: 'AI service is temporarily rate limited. Please try again later.',
+    })
+  })
+
+  it('distinguishes daily quota exhaustion from transient rate limits', async () => {
+    process.env.GEMINI_API_KEY = 'test-key-not-used'
+    process.env.GEMINI_MODEL = 'test-model-not-used'
+    const clientFactory = (message) => () => ({
+      models: {
+        generateContent: async () => {
+          const error = new Error(message)
+          error.status = 429
+          throw error
+        },
+      },
+    })
+
+    await assert.rejects(
+      generateJson(
+        [{ role: 'user', parts: [{ text: 'test' }] }],
+        clientFactory(
+          'Quota exceeded for generate_content_free_tier_requests. Please retry in 2h1m5s.',
+        ),
+      ),
+      (error) =>
+        error instanceof GeminiServiceError &&
+        error.code === 'GEMINI_QUOTA_EXHAUSTED' &&
+        error.retryAfterSeconds === 7265,
+    )
+
+    await assert.rejects(
+      generateJson(
+        [{ role: 'user', parts: [{ text: 'test' }] }],
+        clientFactory('Too many requests. Please retry in 5s.'),
+      ),
+      (error) =>
+        error instanceof GeminiServiceError &&
+        error.code === 'GEMINI_RATE_LIMITED' &&
+        error.retryAfterSeconds === 5,
+    )
+  })
+
+  it('maps invalid credentials and unsupported models to distinct safe errors', async () => {
+    process.env.GEMINI_API_KEY = 'test-key-not-used'
+    process.env.GEMINI_MODEL = 'test-model-not-used'
+    const clientFactory = (status, message) => () => ({
+      models: {
+        generateContent: async () => {
+          const error = new Error(message)
+          error.status = status
+          throw error
+        },
+      },
+    })
+
+    await assert.rejects(
+      generateJson(
+        [{ role: 'user', parts: [{ text: 'test' }] }],
+        clientFactory(400, 'API key not valid. API_KEY_INVALID'),
+      ),
+      (error) =>
+        error instanceof GeminiServiceError &&
+        error.code === 'GEMINI_INVALID_CREDENTIALS',
+    )
+
+    await assert.rejects(
+      generateJson(
+        [{ role: 'user', parts: [{ text: 'test' }] }],
+        clientFactory(404, 'Model test-model-not-used was not found'),
+      ),
+      (error) =>
+        error instanceof GeminiServiceError &&
+        error.code === 'GEMINI_MODEL_UNAVAILABLE',
+    )
+  })
+
+  it('rejects empty Gemini responses safely', async () => {
+    process.env.GEMINI_API_KEY = 'test-key-not-used'
+    process.env.GEMINI_MODEL = 'test-model-not-used'
+    const clientFactory = () => ({
+      models: {
+        generateContent: async () => ({ text: '' }),
+      },
+    })
+
     await assert.rejects(
       generateJson([{ role: 'user', parts: [{ text: 'test' }] }], clientFactory),
       (error) =>
         error instanceof GeminiServiceError &&
-        error.statusCode === 502 &&
-        error.code === 'GEMINI_RATE_LIMITED' &&
-        !error.message.includes('provider response'),
+        error.code === 'GEMINI_EMPTY_RESPONSE',
     )
+  })
+
+  it('rejects malformed JSON responses safely', async () => {
+    const geminiClient = require('../services/geminiClient')
+    const originalGenerateJson = geminiClient.generateJson
+    const civicChatPath = require.resolve('../services/civicChat')
+    geminiClient.generateJson = async () => 'not-json'
+    delete require.cache[civicChatPath]
+
+    try {
+      const { generateCivicAnswer } = require('../services/civicChat')
+      await assert.rejects(
+        generateCivicAnswer({
+          language: 'en',
+          messages: [{ role: 'user', content: 'hi' }],
+        }),
+        (error) =>
+          error instanceof GeminiServiceError &&
+          error.code === 'GEMINI_INVALID_RESPONSE',
+      )
+    } finally {
+      geminiClient.generateJson = originalGenerateJson
+      delete require.cache[civicChatPath]
+    }
   })
 
   it('rejects invalid or off-domain stored complaint image URLs', () => {

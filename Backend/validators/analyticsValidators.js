@@ -4,6 +4,7 @@ const analyticsDateRangeSchema = z
   .object({
     from: z.coerce.date().optional(),
     to: z.coerce.date().optional(),
+    format: z.enum(['csv', 'pdf']).optional(),
   })
   .strict()
   .superRefine((value, context) => {

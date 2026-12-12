@@ -213,6 +213,7 @@ function InsightStat({ label, value, tone = 'slate' }) {
 }
 
 function InsightList({ items, title, emptyText, render }) {
+  const { t } = useTranslation()
   return (
     <div className="rounded-xl border border-slate-200 p-4">
       <h3 className="font-semibold text-slate-900">{title}</h3>
@@ -222,7 +223,7 @@ function InsightList({ items, title, emptyText, render }) {
             <li className="py-3" key={item._id}>
               {render(item)}
               <Link className="mt-2 inline-flex text-xs font-semibold text-emerald-800 hover:underline" to={`/admin/complaints/${item.complaintId}`}>
-                {item.complaintId} · Review
+                {item.complaintId} · {t('Review')}
               </Link>
             </li>
           ))}

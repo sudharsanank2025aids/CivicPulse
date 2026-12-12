@@ -349,6 +349,15 @@ describe('complaint management', () => {
     const created = await submitComplaint(owner.cookie)
     const complaintId = created.body.complaint.complaintId
 
+    const ownerDetail = await request(app)
+      .get(`/api/complaints/${complaintId}`)
+      .set('Cookie', owner.cookie)
+    const ownerDetailRefresh = await request(app)
+      .get(`/api/complaints/${complaintId}`)
+      .set('Cookie', owner.cookie)
+    const ownerList = await request(app)
+      .get('/api/complaints/my')
+      .set('Cookie', owner.cookie)
     const otherDetail = await request(app)
       .get(`/api/complaints/${complaintId}`)
       .set('Cookie', otherCitizen.cookie)
@@ -359,6 +368,14 @@ describe('complaint management', () => {
       .get('/api/complaints/my')
       .set('Cookie', otherCitizen.cookie)
 
+    assert.equal(ownerDetail.statusCode, 200)
+    assert.equal(ownerDetail.body.complaint.complaintId, complaintId)
+    assert.equal(ownerDetailRefresh.statusCode, 200)
+    assert.equal(ownerDetailRefresh.body.complaint.complaintId, complaintId)
+    assert.equal(ownerList.statusCode, 200)
+    assert.ok(
+      ownerList.body.complaints.some((item) => item.complaintId === complaintId),
+    )
     assert.equal(otherDetail.statusCode, 404)
     assert.equal(invalidId.statusCode, 400)
     assert.equal(otherList.statusCode, 200)

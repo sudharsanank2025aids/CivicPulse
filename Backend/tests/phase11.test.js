@@ -116,6 +116,8 @@ describe('Phase 11 analytics and reports', () => {
     assert.equal(analytics.body.stats.overdue, 1)
     assert.ok(analytics.body.categories.some((item) => item._id === 'Street Lights'))
     assert.ok(analytics.body.officers.some((item) => item.name === officer.user.name))
+    assert.equal(analytics.body.weekly.length, 1)
+    assert.equal(analytics.body.weekly[0].count, 2)
 
     const citizenDenied = await request(app)
       .get('/api/admin/analytics')
@@ -143,5 +145,18 @@ describe('Phase 11 analytics and reports', () => {
       assert.equal(report.statusCode, 200, `${type} report`)
       assert.match(report.headers['content-type'], /text\/csv/)
     }
+
+    const pdfReport = await request(app)
+      .get(`/api/admin/reports/complaints?from=${day}&to=${day}&format=pdf`)
+      .set('Cookie', admin.cookie)
+    assert.equal(pdfReport.statusCode, 200)
+    assert.match(pdfReport.headers['content-type'], /application\/pdf/)
+    assert.match(pdfReport.headers['content-disposition'], /civicpulse-complaints-report\.pdf/)
+    assert.equal(pdfReport.body.subarray(0, 4).toString(), '%PDF')
+
+    const pdfDenied = await request(app)
+      .get('/api/admin/reports/complaints?format=pdf')
+      .set('Cookie', citizen.cookie)
+    assert.equal(pdfDenied.statusCode, 403)
   })
 })

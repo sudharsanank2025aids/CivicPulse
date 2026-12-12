@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import ProtectedRoute, { GuestRoute } from './components/ProtectedRoute'
 import SiteHeader from './components/SiteHeader'
 import { useAuth } from './context/AuthContext'
@@ -33,10 +34,11 @@ function DashboardRedirect() {
 }
 
 function App() {
+  const { t } = useTranslation()
   return (
     <>
       <SiteHeader />
-      <Suspense fallback={<p className="p-8 text-center" role="status">Loading page…</p>}>
+      <Suspense fallback={<p className="p-8 text-center" role="status">{t('Loading page…')}</p>}>
         <RealtimeNotice />
         <CivicAssistant />
         <Routes>
@@ -60,7 +62,7 @@ function App() {
           <Route
             path="/admin/analytics"
             element={
-              <Suspense fallback={<p className="p-8 text-center" role="status">Loading analytics…</p>}>
+              <Suspense fallback={<p className="p-8 text-center" role="status">{t('Loading analytics…')}</p>}>
                 <AdminAnalytics />
               </Suspense>
             }

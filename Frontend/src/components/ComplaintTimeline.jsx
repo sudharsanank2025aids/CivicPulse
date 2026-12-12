@@ -14,6 +14,19 @@ function ComplaintTimeline({ timeline = [] }) {
     return <p className="text-sm text-slate-600">{t('No timeline updates yet.')}</p>
   }
 
+  function timelineAction(action) {
+    const actions = {
+      submitted: 'Complaint submitted',
+      assigned: 'Complaint assigned',
+      note_added: 'Progress note added',
+      ai_reviewed: 'AI classification reviewed',
+      resolution_submitted: 'Resolution submitted for verification',
+      resolution_disputed: 'Citizen disputed resolution',
+      verification_reviewed: 'Administrator reviewed resolution',
+    }
+    return actions[action] || 'Status updated'
+  }
+
   return (
     <ol className="space-y-5">
       {timeline.map((entry, index) => (
@@ -36,21 +49,7 @@ function ComplaintTimeline({ timeline = [] }) {
               </span>
             </div>
             <p className="mt-2 text-sm font-medium text-slate-800">
-              {entry.action === 'submitted'
-                ? 'Complaint submitted'
-                : entry.action === 'assigned'
-                  ? 'Complaint assigned'
-                  : entry.action === 'note_added'
-                    ? 'Progress note added'
-                      : entry.action === 'ai_reviewed'
-                        ? 'AI classification reviewed'
-                        : entry.action === 'resolution_submitted'
-                          ? 'Resolution submitted for verification'
-                          : entry.action === 'resolution_disputed'
-                            ? 'Citizen disputed resolution'
-                            : entry.action === 'verification_reviewed'
-                              ? 'Administrator reviewed resolution'
-                    : 'Status updated'}
+              {t(timelineAction(entry.action))}
               {entry.updatedBy?.name ? ` ${t('by {{name}}', { name: entry.updatedBy.name })}` : ''}
             </p>
             {entry.assignedOfficer?.name && (

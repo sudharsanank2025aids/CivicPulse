@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import api from '../services/api'
 
 function useComplaintList(endpoint, page, filters) {
+  const { t } = useTranslation()
   const [complaints, setComplaints] = useState([])
   const [pagination, setPagination] = useState(null)
   const [stats, setStats] = useState(null)
@@ -29,8 +31,10 @@ function useComplaintList(endpoint, page, filters) {
       .catch((requestError) => {
         if (!controller.signal.aborted) {
           setError(
-            requestError.response?.data?.message ||
-              'Could not load complaints. Please try again.',
+            t(
+              requestError.response?.data?.message ||
+                'Could not load complaints. Please try again.',
+            ),
           )
         }
       })
@@ -39,7 +43,7 @@ function useComplaintList(endpoint, page, filters) {
       })
 
     return () => controller.abort()
-  }, [endpoint, page, filters, reloadKey])
+  }, [endpoint, page, filters, reloadKey, t])
 
   const retry = () => setReloadKey((current) => current + 1)
 

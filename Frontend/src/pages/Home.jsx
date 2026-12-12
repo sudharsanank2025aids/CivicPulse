@@ -27,14 +27,14 @@ function Home() {
     <main>
       <section className="bg-white">
         <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 md:grid-cols-[1.2fr_0.8fr] md:items-center md:py-28">
-          <div>
+          <div className="min-w-0">
             <p className="mb-4 text-sm font-semibold uppercase tracking-[0.18em] text-emerald-700">
               {t('A clearer path to civic action')}
             </p>
-            <h1 className="max-w-2xl text-4xl font-semibold leading-tight tracking-tight text-slate-900 md:text-6xl">
+            <h1 className="max-w-2xl break-words text-4xl font-semibold leading-tight tracking-tight text-slate-900 md:text-6xl">
               {t('Better neighborhoods start with a conversation.')}
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">
+            <p className="mt-6 max-w-xl break-words text-lg leading-8 text-slate-600">
               {t('CivicPulse brings residents and local service teams together to report public issues and follow their progress.')}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -52,7 +52,7 @@ function Home() {
               </Link>
             </div>
           </div>
-          <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-7 md:p-9">
+          <div className="min-w-0 break-words rounded-2xl border border-emerald-100 bg-emerald-50 p-7 md:p-9">
             <p className="text-sm font-semibold uppercase tracking-wider text-emerald-800">
               {t('Secure by role')}
             </p>

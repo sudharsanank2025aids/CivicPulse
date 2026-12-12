@@ -48,19 +48,20 @@ function AdminAnalytics() {
     [range.from, range.to],
   )
 
-  const downloadReport = async (type) => {
-    setDownloading(type)
+  const downloadReport = async (type, format) => {
+    const downloadKey = `${type}-${format}`
+    setDownloading(downloadKey)
     setDownloadMessage('')
     setError('')
     try {
       const response = await api.get(`/admin/reports/${type}`, {
-        params: dateParams,
+        params: { ...dateParams, format },
         responseType: 'blob',
       })
       const url = URL.createObjectURL(response.data)
       const anchor = document.createElement('a')
       anchor.href = url
-      anchor.download = `civicpulse-${type}-report.csv`
+      anchor.download = `civicpulse-${type}-report.${format}`
       document.body.appendChild(anchor)
       anchor.click()
       anchor.remove()
@@ -146,6 +147,17 @@ function AdminAnalytics() {
                 </LineChart>
               </ResponsiveContainer>
             </ChartPanel>
+            <ChartPanel title={t('Weekly complaint trends')} empty={!analytics.weekly.length}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={analytics.weekly}>
+                  <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="_id" tick={{ fontSize: 11 }} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                  <Tooltip />
+                  <Bar dataKey="count" name={t('Complaints')} fill="#059669" radius={[5, 5, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </ChartPanel>
             <ChartPanel title={t('Monthly complaint trends')}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={analytics.monthly}>
@@ -181,18 +193,23 @@ function AdminAnalytics() {
             <h2 className="font-semibold text-slate-900">{t('Download reports')}</h2>
             <p className="mt-1 text-sm text-slate-600">{t('Reports use the selected date range. Complaint exports omit citizen contact details and precise addresses.')}</p>
             <div className="mt-4 flex flex-wrap gap-2">
-              {reportTypes.map((type) => (
-                <button
-                  className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-                  disabled={Boolean(downloading)}
-                  key={type}
-                  onClick={() => void downloadReport(type)}
-                  type="button"
-                >
-                  {downloading === type
-                    ? t('Preparing report…')
-                    : t('Download {{type}} CSV', { type: t(type) })}
-                </button>
+              {reportTypes.flatMap((type) => (
+                ['csv', 'pdf'].map((format) => (
+                  <button
+                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                    disabled={Boolean(downloading)}
+                    key={`${type}-${format}`}
+                    onClick={() => void downloadReport(type, format)}
+                    type="button"
+                  >
+                    {downloading === `${type}-${format}`
+                      ? t('Preparing report…')
+                      : t('Download {{type}} {{format}}', {
+                          type: t(type),
+                          format: format.toUpperCase(),
+                        })}
+                  </button>
+                ))
               ))}
             </div>
           </section>
@@ -217,11 +234,18 @@ function Metric({ label, value }) {
   )
 }
 
-function ChartPanel({ title, children }) {
+function ChartPanel({ title, children, empty = false }) {
+  const { t } = useTranslation()
   return (
     <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
       <h2 className="font-semibold text-slate-900">{title}</h2>
-      <div className="mt-4 h-64">{children}</div>
+      <div className="mt-4 h-64">
+        {empty ? (
+          <p className="flex h-full items-center justify-center text-sm text-slate-500">
+            {t('No records for this period.')}
+          </p>
+        ) : children}
+      </div>
     </article>
   )
 }

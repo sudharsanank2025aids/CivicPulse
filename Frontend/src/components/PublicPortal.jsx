@@ -8,6 +8,10 @@ function PublicPortal() {
   const [announcements, setAnnouncements] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const currentLanguage = i18n.resolvedLanguage === 'ta' ? 'ta' : 'en'
+  const visibleAnnouncements = announcements.filter(
+    (announcement) => announcement.language === currentLanguage,
+  )
 
   useEffect(() => {
     let active = true
@@ -120,9 +124,9 @@ function PublicPortal() {
 
         <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <h3 className="font-semibold text-slate-900">{t('Public announcements')}</h3>
-          {announcements.length ? (
+          {visibleAnnouncements.length ? (
             <ul className="mt-3 divide-y divide-slate-100">
-              {announcements.map((announcement) => (
+              {visibleAnnouncements.map((announcement) => (
                 <li className="py-3" key={announcement._id}>
                   <h4 className="font-medium text-slate-900">{announcement.title}</h4>
                   <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-600">{announcement.message}</p>

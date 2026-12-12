@@ -150,7 +150,7 @@ function AdminDashboard() {
     <main className="mx-auto max-w-7xl px-5 py-9 sm:py-12">
       <div className="grid items-start gap-7 lg:grid-cols-[12rem_minmax(0,1fr)]">
       <aside className="hidden lg:block">
-        <nav aria-label="Administrator dashboard" className="sticky top-6 rounded-2xl bg-slate-900 p-3 text-sm text-white shadow-sm">
+        <nav aria-label={t('Administrator dashboard')} className="sticky top-6 rounded-2xl bg-slate-900 p-3 text-sm text-white shadow-sm">
           <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-emerald-300">{t('Workspace')}</p>
           <DashboardNavLink href="#admin-overview">{t('Overview')}</DashboardNavLink>
           <DashboardNavLink href="#complaint-activity">{t('Complaint activity')}</DashboardNavLink>
@@ -163,7 +163,7 @@ function AdminDashboard() {
         </nav>
       </aside>
       <div className="min-w-0">
-      <nav aria-label="Administrator dashboard" className="mb-5 flex gap-2 overflow-x-auto rounded-xl bg-slate-900 p-2 lg:hidden">
+      <nav aria-label={t('Administrator dashboard')} className="mb-5 flex gap-2 overflow-x-auto rounded-xl bg-slate-900 p-2 lg:hidden">
         <DashboardNavLink href="#admin-overview">{t('Overview')}</DashboardNavLink>
         <DashboardNavLink href="/admin/complaints">{t('Queue')}</DashboardNavLink>
         <DashboardNavLink href="/admin/sla">{t('SLA')}</DashboardNavLink>

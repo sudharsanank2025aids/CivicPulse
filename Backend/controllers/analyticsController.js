@@ -1,4 +1,5 @@
 const Complaint = require('../models/Complaint')
+const { createReportPdf, PDF_REPORT_ROW_LIMIT } = require('../services/reportPdf')
 
 const HOUR_MS = 60 * 60 * 1000
 const REPORT_ROW_LIMIT = 50000
@@ -390,6 +391,27 @@ const downloadAdminReport = async (req, res, next) => {
   try {
     const report = await getReportRows(req.params.type, getCreatedAtFilter(req.validatedQuery))
     if (!report) return res.status(400).json({ message: 'Unsupported report type.' })
+
+    if (req.validatedQuery.format === 'pdf') {
+      const pdfRows = report.rows.slice(0, PDF_REPORT_ROW_LIMIT)
+      const pdf = await createReportPdf({
+        type: req.params.type,
+        headers: report.headers,
+        rows: pdfRows,
+        dateRange: req.validatedQuery,
+        generatedAt: new Date(),
+      })
+      res.setHeader('Content-Type', 'application/pdf')
+      res.setHeader(
+        'Content-Disposition',
+        `attachment; filename="civicpulse-${req.params.type}-report.pdf"`,
+      )
+      if (report.truncated || report.rows.length > PDF_REPORT_ROW_LIMIT) {
+        res.setHeader('X-Report-Truncated', 'true')
+      }
+      return res.status(200).send(pdf)
+    }
+
     res.setHeader('Content-Type', 'text/csv; charset=utf-8')
     res.setHeader(
       'Content-Disposition',

@@ -3,7 +3,7 @@ import ImageGallery from './ImageGallery'
 import { useTranslation } from 'react-i18next'
 
 function ComplaintInformation({ complaint, showCitizen = false }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
@@ -20,22 +20,22 @@ function ComplaintInformation({ complaint, showCitizen = false }) {
       </div>
 
       <div className="mt-6 grid gap-5 border-t border-slate-100 pt-5 sm:grid-cols-2">
-        <Detail label={t('Submitted')} value={formatDate(complaint.submittedAt || complaint.createdAt)} />
+        <Detail label={t('Submitted')} value={formatDate(complaint.submittedAt || complaint.createdAt, i18n.resolvedLanguage)} />
         <Detail label={t('Priority')} value={t(complaint.priority)} />
         {complaint.assignedAt && (
-          <Detail label={t('Assigned')} value={formatDate(complaint.assignedAt)} />
+          <Detail label={t('Assigned')} value={formatDate(complaint.assignedAt, i18n.resolvedLanguage)} />
         )}
         {complaint.resolutionDeadline && (
           <>
-            <Detail label={t('Resolution deadline')} value={formatDate(complaint.resolutionDeadline)} />
+            <Detail label={t('Resolution deadline')} value={formatDate(complaint.resolutionDeadline, i18n.resolvedLanguage)} />
             <Detail label={t('SLA status')} value={t(complaint.slaStatus || 'active')} />
           </>
         )}
         {complaint.resolutionSubmittedAt && (
-          <Detail label={t('Resolution submitted')} value={formatDate(complaint.resolutionSubmittedAt)} />
+          <Detail label={t('Resolution submitted')} value={formatDate(complaint.resolutionSubmittedAt, i18n.resolvedLanguage)} />
         )}
         {complaint.verifiedAt && (
-          <Detail label={t('Resolution verified')} value={formatDate(complaint.verifiedAt)} />
+          <Detail label={t('Resolution verified')} value={formatDate(complaint.verifiedAt, i18n.resolvedLanguage)} />
         )}
         {complaint.department && (
           <Detail label={t('Department')} value={complaint.department} />
@@ -49,12 +49,12 @@ function ComplaintInformation({ complaint, showCitizen = false }) {
         {complaint.assignedOfficer && (
           <Detail
             label={t('Assigned officer')}
-            value={complaint.assignedOfficer.name || 'Officer'}
+            value={complaint.assignedOfficer.name || t('Officer')}
           />
         )}
         <div className="sm:col-span-2">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Description
+            {t('Description')}
           </p>
           <p className="mt-1 whitespace-pre-wrap leading-7 text-slate-800">
             {complaint.description}
@@ -62,7 +62,7 @@ function ComplaintInformation({ complaint, showCitizen = false }) {
         </div>
         <div className="sm:col-span-2">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Address
+            {t('Address')}
           </p>
           <address className="mt-1 not-italic leading-6 text-slate-800">
             {complaint.address}
@@ -90,8 +90,8 @@ function Detail({ label, value }) {
   )
 }
 
-function formatDate(value) {
-  return new Intl.DateTimeFormat(undefined, {
+function formatDate(value, language) {
+  return new Intl.DateTimeFormat(language === 'ta' ? 'ta-IN' : 'en-IN', {
     dateStyle: 'medium',
     timeStyle: 'short',
   }).format(new Date(value))

@@ -131,7 +131,7 @@ function CivicAssistant() {
                   className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm"
                   id="assistant-complaint-id"
                   onChange={(event) => setComplaintId(event.target.value)}
-                  placeholder="CP-YYYY-000001"
+                  placeholder={t('Complaint reference example')}
                   value={complaintId}
                 />
                 <button

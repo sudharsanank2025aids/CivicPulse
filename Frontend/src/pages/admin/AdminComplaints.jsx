@@ -58,7 +58,7 @@ function AdminComplaints() {
 
       {stats && (
         <section aria-label={t('Complaint statistics')} className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          <StatCard label="Total complaints" value={stats.total} />
+          <StatCard label={t('Total complaints')} value={stats.total} />
           {summaryStatuses.map((status) => (
             <StatCard key={status} label={t(status)} value={stats.byStatus[status] || 0} />
           ))}

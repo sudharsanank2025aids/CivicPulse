@@ -39,7 +39,7 @@ function SiteHeader() {
 
   return (
     <header className="border-b border-slate-200 bg-white">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4">
         <Link className="flex items-center gap-3 font-semibold" to="/">
           <span className="grid size-10 place-items-center rounded-xl bg-emerald-700 text-lg text-white">
             C
@@ -47,7 +47,10 @@ function SiteHeader() {
           <span className="text-xl tracking-tight">CivicPulse</span>
         </Link>
 
-        <nav className="flex items-center gap-3 text-sm" aria-label="Main navigation">
+        <nav
+          aria-label={t('Main navigation')}
+          className="flex max-w-full flex-wrap items-center justify-end gap-3 text-sm"
+        >
           {status === 'authenticated' && user ? (
             <>
               {user.role === 'citizen' && (
